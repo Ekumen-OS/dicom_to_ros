@@ -25,11 +25,17 @@ services:
       - QT_X11_NO_MITSHM=1
       - NVIDIA_VISIBLE_DEVICES=all
       - NVIDIA_DRIVER_CAPABILITIES=all
+      # --- ROS 2 Security (SROS2) ---
+      - ROS_SECURITY_ENABLE=true
+      - ROS_SECURITY_STRATEGY=Enforce
+      - ROS_SECURITY_KEYSTORE=/ros2_ws/keystore
     volumes:
       - ./src:/ros2_ws/src
       - /tmp/.X11-unix:/tmp/.X11-unix:rw
       - ../rviz_config:/dicom_rviz/rviz_config
       - /dev/dri:/dev/dri:ro
+      # Mount the external keystore volume created by the main pipeline stack
+      - docker_keystore:/ros2_ws/keystore
     network_mode: host
     ipc: host
     deploy:
@@ -39,5 +45,12 @@ services:
             - driver: nvidia
               count: 1
               capabilities: [gpu, utility, compute, graphics, video]
-    command: /bin/bash -c "rviz2 -d /dicom_rviz/rviz_config/default.rviz"
-    
+    command: >
+      /bin/bash -c "rviz2 -d /dicom_rviz/rviz_config/default.rviz
+      --ros-args -r __node:=rviz2 --ros-args -r __ns:=/dicom_to_ros
+      --ros-args --enclave /dicom_to_ros"
+
+volumes:
+  docker_keystore:
+    external: true
+    name: docker_keystore

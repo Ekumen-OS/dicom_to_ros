@@ -167,6 +167,7 @@ The `docker/` directory runs the ROS 2 DICOM listener and all processing nodes. 
 git clone https://github.com/Ekumen-OS/dicom_to_ros.git
 cd dicom_to_ros
 
+export UID=$(id -u)
 export GID=$(id -g)
 docker compose -f docker/docker-compose.yml up --build -d
 ```
@@ -179,6 +180,60 @@ The pipeline starts immediately and listens for DICOM C-STORE requests on port `
 | :--- | :--- | :--- |
 | `ae_title` | `ROS_DICOM_AE` | DICOM Application Entity Title |
 | `port` | `11112` | TCP port for incoming C-STORE connections |
+
+---
+
+## Security
+
+This project supports **ROS 2 Security (SROS2)** to protect sensitive patient data transmitted over the network. When enabled, SROS2 provides authentication, encryption, and access control for all internal topics, including the raw `/dicom_interfaces/Dicom` message and the derived `/dicom_study_info` topic.
+
+### Enabling Security
+
+Security is enabled by default in the provided `docker-compose.yml` file via environment variables. On the first run, a script generates a security keystore containing the necessary keys and certificates for all pipeline nodes. This keystore is persisted in a Docker volume named `keystore`.
+
+> **Note:** The initial key generation is a one-time process. If the container is stopped during this first run, the security volume may be left in a corrupted state. If this happens, you will need to manually remove the Docker volume (`docker volume rm <project>_keystore`) before restarting the container.
+
+### Accessing Secured Topics from Your Application
+
+By default, only the internal `dicom_to_ros` nodes can communicate. To grant your own ROS 2 node access to a secured topic (e.g., `/dicom_study_info`):
+
+1.  **Add a Profile to the Policy:** Open `dicom_to_ros/dicom_to_ros/security/permissions.xml` and add a new `<profile>` for your node inside the `<profiles>` block. You must grant it permissions to the system topics (`/rosout`, `/parameter_events`) and services (`~/*`) in addition to any data topics.
+
+    *Example for a node named `my_subscriber` that needs to read study info:*
+    ```xml
+    <profile ns="/dicom_to_ros" node="my_subscriber">
+        <topics subscribe="ALLOW">
+            <topic>/dicom_to_ros/dicom_study_info</topic>
+            <topic>/parameter_events</topic>
+        </topics>
+        <topics publish="ALLOW">
+            <topic>/rosout</topic>
+            <topic>/parameter_events</topic>
+        </topics>
+        <services reply="ALLOW">
+            <service>~/*</service>
+        </services>
+    </profile>
+    ```
+2.  **Regenerate the Keystore:** The security artifacts must be regenerated to include your new node. Bring down the pipeline and remove the old keystore volume.
+    ```bash
+    docker compose -f docker/docker-compose.yml down -v
+    ```
+3.  **Restart the Pipeline:** The entrypoint script will automatically generate a new keystore that includes keys and permissions for your node.
+    ```bash
+    docker compose -f docker/docker-compose.yml up -d
+    ```
+4.  **Launch Your Node:** When you launch your application, ensure it joins the correct namespace and enclave.
+    ```python
+    # Example in a Python launch file
+    Node(
+        package='my_package',
+        executable='my_subscriber_node',
+        name='my_subscriber',
+        namespace='/dicom_to_ros',
+        ros_arguments=['--enclave', '/dicom_to_ros']
+    )
+    ```
 
 ---
 

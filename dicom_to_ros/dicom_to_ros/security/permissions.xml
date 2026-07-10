@@ -1,0 +1,155 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<policy version="0.2.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="ros_security_policy.xsd">
+    <enclaves>
+        <enclave path="/dicom_to_ros">
+            <!--
+                This profile grants permissions to the core nodes of the dicom_to_ros pipeline.
+                It follows a principle of least privilege, where each node only has access
+                to the topics it needs to function.
+            -->
+            <profiles>
+                <profile ns="/dicom_to_ros" node="dicom_server">
+                    <topics publish="ALLOW">
+                        <topic>/dicom_interfaces/Dicom</topic>
+                        <topic>/rosout</topic>
+                        <topic>/parameter_events</topic>
+                    </topics>
+                    <topics subscribe="ALLOW">
+                        <topic>/parameter_events</topic>
+                    </topics>
+                    <services reply="ALLOW">
+                        <service>~/*</service>
+                    </services>
+                </profile>
+
+                <profile ns="/dicom_to_ros" node="dicom2studyinfo">
+                    <topics subscribe="ALLOW">
+                        <topic>/dicom_interfaces/Dicom</topic>
+                        <topic>/parameter_events</topic>
+                    </topics>
+                    <topics publish="ALLOW">
+                        <topic>/dicom_to_ros/dicom_study_info</topic>
+                        <topic>/rosout</topic>
+                        <topic>/parameter_events</topic>
+                    </topics>
+                    <services reply="ALLOW">
+                        <service>~/*</service>
+                    </services>
+                </profile>
+
+                <profile ns="/dicom_to_ros" node="dicom2img">
+                    <topics subscribe="ALLOW">
+                        <topic>/dicom_interfaces/Dicom</topic>
+                        <topic>/parameter_events</topic>
+                    </topics>
+                    <topics publish="ALLOW">
+                        <topic>/dicom_to_ros/dicom_image</topic>
+                        <topic>/dicom_to_ros/dicom_camera_info</topic>
+                        <topic>/rosout</topic>
+                        <topic>/parameter_events</topic>
+                    </topics>
+                    <services reply="ALLOW">
+                        <service>~/*</service>
+                    </services>
+                </profile>
+
+                <profile ns="/dicom_to_ros" node="dicom2video">
+                    <topics subscribe="ALLOW">
+                        <topic>/dicom_interfaces/Dicom</topic>
+                        <topic>/parameter_events</topic>
+                    </topics>
+                    <topics publish="ALLOW">
+                        <topic>/dicom_to_ros/dicom_video_frames</topic>
+                        <topic>/dicom_to_ros/dicom_video_camera_info</topic>
+                        <topic>/rosout</topic>
+                        <topic>/parameter_events</topic>
+                    </topics>
+                    <services reply="ALLOW">
+                        <service>~/*</service>
+                    </services>
+                </profile>
+
+                <profile ns="/dicom_to_ros" node="dicom2pcl">
+                    <topics subscribe="ALLOW">
+                        <topic>/dicom_interfaces/Dicom</topic>
+                        <topic>/parameter_events</topic>
+                    </topics>
+                    <topics publish="ALLOW">
+                        <topic>/dicom_to_ros/dicom_point_cloud</topic>
+                        <topic>/rosout</topic>
+                        <topic>/parameter_events</topic>
+                    </topics>
+                    <services reply="ALLOW">
+                        <service>~/*</service>
+                    </services>
+                </profile>
+
+                <profile ns="/dicom_to_ros" node="dicom2tf">
+                    <topics subscribe="ALLOW">
+                        <topic>/dicom_interfaces/Dicom</topic>
+                        <topic>/parameter_events</topic>
+                    </topics>
+                    <topics publish="ALLOW">
+                        <topic>/tf</topic>
+                        <topic>/rosout</topic>
+                        <topic>/parameter_events</topic>
+                    </topics>
+                    <services reply="ALLOW">
+                        <service>~/*</service>
+                    </services>
+                </profile>
+
+                <!-- Allow RViz's dynamically generated hidden TF nodes -->
+                <!-- 1. RViz Main Node -->
+                <profile ns="/dicom_to_ros" node="rviz2">
+                    <topics subscribe="ALLOW">
+                        <topic>/dicom_to_ros/dicom_image</topic>
+                        <topic>/dicom_to_ros/dicom_video_frames</topic>
+                        <topic>/dicom_to_ros/dicom_point_cloud</topic>
+                        <topic>/tf</topic>
+                        <topic>/tf_static</topic>
+                        <topic>/parameter_events</topic>
+                    </topics>
+                    <topics publish="ALLOW">
+                        <topic>/rosout</topic>
+                        <topic>/parameter_events</topic>
+                        
+                        <topic>/initialpose</topic>
+                        <topic>/goal_pose</topic>
+                        <topic>/clicked_point</topic>
+                        
+                        <topic>/dicom_to_ros/initialpose</topic>
+                        <topic>/dicom_to_ros/goal_pose</topic>
+                        <topic>/dicom_to_ros/clicked_point</topic>
+                    </topics>
+                    <services reply="ALLOW">
+                        <service>/*</service>
+                    </services>
+                    <services request="ALLOW">
+                        <service>/*</service>
+                    </services>
+                </profile>
+
+                <!-- 2. RViz Hidden TF Nodes -->
+                <profile ns="/dicom_to_ros" node="transform_listener_impl_*">
+                    <topics subscribe="ALLOW">
+                        <topic>/tf</topic>
+                        <topic>/tf_static</topic>
+                        <topic>/parameter_events</topic>
+                    </topics>
+                    <topics publish="ALLOW">
+                        <topic>/rosout</topic>
+                        <topic>/parameter_events</topic>
+                    </topics>
+                    <services reply="ALLOW">
+                        <service>/*</service>
+                    </services>
+                    <services request="ALLOW">
+                        <service>/*</service>
+                    </services>
+                </profile>
+            </profiles>
+
+        </enclave>
+    </enclaves>
+</policy>

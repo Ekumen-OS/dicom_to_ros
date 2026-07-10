@@ -12,6 +12,13 @@ build/
 install/
 log/
 
+# ROS 2 Security
+keystore/
+sros2_keystore/
+
+# Environment variables
+.env
+
 # IDE / Editor
 .vscode/
 .idea/

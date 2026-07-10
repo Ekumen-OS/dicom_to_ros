@@ -12,6 +12,7 @@ RUN apt-get update && apt-get install -y \
     ros-jazzy-rviz-common \
     ros-jazzy-rviz-default-plugins \
     net-tools \
+    gosu \
     iputils-ping \
     x11-apps \
     && rm -rf /var/lib/apt/lists/*
@@ -22,15 +23,9 @@ RUN pip install pydicom pynetdicom "numpy<2" opencv-python-headless gdcm pylibjp
 # 3. Create user matching host UID/GID
 ARG USER_ID=1000
 ARG GROUP_ID=1000
-RUN if ! getent group ${GROUP_ID} > /dev/null 2>&1; then \
-        groupadd --gid ${GROUP_ID} appuser; \
-    fi && \
-    if ! getent passwd ${USER_ID} > /dev/null 2>&1; then \
-        useradd --uid ${USER_ID} --gid ${GROUP_ID} -m -s /bin/bash appuser; \
-    fi && \
-    mkdir -p /ros2_ws && chown ${USER_ID}:${GROUP_ID} /ros2_ws
-
-USER ${USER_ID}:${GROUP_ID}
+RUN groupadd --gid ${GROUP_ID} -o appuser && \
+    useradd --uid ${USER_ID} --gid ${GROUP_ID} -m -s /bin/bash -o appuser && \
+    mkdir -p /ros2_ws && chown -R appuser:appuser /ros2_ws
 
 # 4. Setup Workspace
 WORKDIR /ros2_ws

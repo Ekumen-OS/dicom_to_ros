@@ -4,18 +4,24 @@ This package provides a ready-to-run demo environment for the `dicom_to_ros` pip
 
 ## Prerequisites
 
-The core ROS 2 pipeline must already be running before starting this demo. From the **repository root**:
+The core `dicom_listener` pipeline must be running before you start this demo.
+
+### Step 1: Start the Core Pipeline
+
+From the **repository root**, start the main `dicom_listener` container. It's recommended to run this in an attached terminal so you can see the logs and confirm it starts correctly.
 
 ```bash
 export GID=$(id -g)
-docker compose -f docker/docker-compose.yml up --build -d
+docker compose -f docker/docker-compose.yml up --build
 ```
 
-This starts the `dicom_listener` container, which builds the ROS 2 workspace and launches all six microservice nodes. The DICOM C-STORE server listens on port `11112`.
+Wait until you see the log message `[Step 4/4] Launching the DICOM to ROS pipeline...` followed by the ROS 2 nodes starting. This confirms the pipeline is healthy. The DICOM C-STORE server will be listening on port `11112`.
 
 ## Starting the Demo
 
-From the **repository root**, allow X11 forwarding and bring up the demo services:
+### Step 2: Start the Demo Services
+
+In a **new terminal**, from the **repository root**, allow X11 forwarding and bring up the demo services:
 
 ```bash
 xhost +local:root

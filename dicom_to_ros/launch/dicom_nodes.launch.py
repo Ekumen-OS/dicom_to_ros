@@ -31,6 +31,7 @@ from launch_ros.actions import Node
 def generate_launch_description():
     """
     Generate the launch description for the DICOM pipeline.
+    All nodes in the pipeline belong to the same security enclave.
 
     Returns
     -------
@@ -38,41 +39,50 @@ def generate_launch_description():
         A ROS 2 launch description containing all nodes for the pipeline.
 
     """
+    # This argument tells each node where to find its keys and permissions.
+    enclave_arg = ["--enclave", "/dicom_to_ros"]
+
     return LaunchDescription([
         Node(
             package="dicom_to_ros",
             executable="dicom_server",
-            name="dicom_server_node",
-            output="screen",
-        ),
-        Node(
-            package="dicom_to_ros",
-            executable="dicom2img",
-            name="dicom2img_node",
-            output="screen",
+            name="dicom_server",
+            namespace="/dicom_to_ros",
+            ros_arguments=enclave_arg,
         ),
         Node(
             package="dicom_to_ros",
             executable="dicom2studyinfo",
-            name="dicom2studyinfo_node",
-            output="screen",
+            name="dicom2studyinfo",
+            namespace="/dicom_to_ros",
+            ros_arguments=enclave_arg,
+        ),
+        Node(
+            package="dicom_to_ros",
+            executable="dicom2img",
+            name="dicom2img",
+            namespace="/dicom_to_ros",
+            ros_arguments=enclave_arg,
         ),
         Node(
             package="dicom_to_ros",
             executable="dicom2video",
-            name="dicom2video_node",
-            output="screen",
+            name="dicom2video",
+            namespace="/dicom_to_ros",
+            ros_arguments=enclave_arg,
         ),
         Node(
             package="dicom_to_ros",
             executable="dicom2pcl",
-            name="dicom2pcl_node",
-            output="screen",
+            name="dicom2pcl",
+            namespace="/dicom_to_ros",
+            ros_arguments=enclave_arg,
         ),
         Node(
             package="dicom_to_ros",
             executable="dicom2tf",
-            name="dicom2tf_node",
-            output="screen",
+            name="dicom2tf",
+            namespace="/dicom_to_ros",
+            ros_arguments=enclave_arg,
         ),
     ])

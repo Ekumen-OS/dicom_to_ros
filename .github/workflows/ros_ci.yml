@@ -14,9 +14,28 @@ jobs:
 
       - name: Run build and tests inside container
         run: |
-          docker run --rm dicom_to_ros:ci bash -c "
-            source /opt/ros/jazzy/setup.bash &&
-            colcon build &&
-            colcon test --event-handlers=console_direct+ &&
-            colcon test-result
+          docker run --rm \
+            --workdir /ros2_ws \
+            -v ${{ github.workspace }}/dicom_interfaces:/ros2_ws/src/dicom_interfaces \
+            -v ${{ github.workspace }}/dicom_to_ros:/ros2_ws/src/dicom_to_ros \
+            -v keystore_ci:/ros2_ws/keystore \
+            -e ROS_SECURITY_ENABLE=true \
+            -e ROS_SECURITY_STRATEGY=Enforce \
+            -e ROS_SECURITY_KEYSTORE=/ros2_ws/keystore \
+            dicom_to_ros:ci bash -c "
+              set -e
+              echo '--- Generating Keystore ---'
+              ./src/dicom_to_ros/dicom_to_ros/security/generate_keystore.sh
+
+              echo '--- Building Workspace ---'
+              source /opt/ros/jazzy/setup.bash
+              colcon build --symlink-install
+
+              echo '--- Running Tests ---'
+              source ./install/setup.bash
+              colcon test --event-handlers=console_direct+
+              colcon test-result
           "
+
+volumes:
+  keystore_ci:
